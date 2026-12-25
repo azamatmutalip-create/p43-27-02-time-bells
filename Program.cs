@@ -4,16 +4,19 @@ class Program
     //    Split и int.Parse использовать можно; TimeOnly, TimeSpan и DateTime — нельзя.
     static int ToMinutes(string time)
     {
-        // TODO: напишите решение здесь
-        return 0;
+        string[] parts = time.Split(':');
+        int hours = int.Parse(parts[0]);
+        int minutes = int.Parse(parts[1]);
+        return hours * 60 + minutes;
     }
 
     // 2) Минуты с полуночи → время "ЧЧ:ММ", у часов и минут всегда две цифры:
     //    647 → "10:47", 485 → "08:05", 0 → "00:00".
     static string ToTime(int minutes)
     {
-        // TODO: напишите решение здесь
-        return "";
+        int hours = minutes / 60;
+        int rest = minutes % 60;
+        return hours.ToString().PadLeft(2, '0') + ":" + rest.ToString().PadLeft(2, '0');
     }
 
     // 3) Что сейчас по звонкам из Bells.cs. Пара номер i + 1 идёт, если Bells.Start[i] <= время < Bells.End[i].
@@ -25,8 +28,29 @@ class Program
     // Пример: WhatNow("10:47") → "идёт 2 пара, до конца 53 мин"
     static string WhatNow(string time)
     {
-        // TODO: напишите решение здесь
-        return "";
+        int now = ToMinutes(time);
+
+        int firstStart = ToMinutes(Bells.Start[0]);
+        if (now < firstStart)
+            return "до начала занятий " + (firstStart - now) + " мин";
+
+        for (int i = 0; i < Bells.Start.Length; i++)
+        {
+            int start = ToMinutes(Bells.Start[i]);
+            int end = ToMinutes(Bells.End[i]);
+
+            if (start <= now && now < end)
+                return "идёт " + (i + 1) + " пара, до конца " + (end - now) + " мин";
+
+            if (i + 1 < Bells.Start.Length)
+            {
+                int nextStart = ToMinutes(Bells.Start[i + 1]);
+                if (end <= now && now < nextStart)
+                    return "перемена, до " + (i + 2) + " пары " + (nextStart - now) + " мин";
+            }
+        }
+
+        return "занятия закончились";
     }
 
     static void Main(string[] args)
